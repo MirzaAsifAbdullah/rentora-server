@@ -2,19 +2,7 @@ import { equipmentsCollection, rentalsCollection } from "../config/db.js";
 import { getAvailability } from "./availabilityService.js";
 import { parseDateOnly, parseObjectId } from "../utils/helpers.js";
 
-// ---------------------------------------------------------------------------
-// Rental saving helpers
-// ---------------------------------------------------------------------------
-// Saves the rental for a paid Checkout Session.
-//
-// Two things call this:
-//   1. the Stripe webhook (checkout.session.completed / async_payment_succeeded)
-//   2. GET /checkout-session/:sessionId, which the /rental/success page polls
-//
-// The second call is a safety net: if a webhook is missed (CLI not running, the
-// server was restarting, a delivery failed), the success page still saves the
-// paid rental. The upsert plus the unique index on stripeSessionId make it safe
-// to run both paths for the same session.
+
 export async function saveRentalFromPaidSession(
   session,
   source,

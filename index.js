@@ -10,6 +10,7 @@ import webhookRouter from "./routes/stripeRoutes.js";
 import rentalRoutes from "./routes/rentalRoutes.js";
 import equipmentRoutes from "./routes/equipmentRoutes.js";
 import imageRoutes from "./routes/imageRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -31,6 +32,7 @@ app.use(express.json({ limit: "10mb" }));
 app.use(rentalRoutes);
 app.use(equipmentRoutes);
 app.use(imageRoutes);
+app.use(userRoutes);
 
 // DEFAULT ROUTE
 app.get("/", (req, res) => {

@@ -16,6 +16,9 @@ await client.connect();
 export const db = client.db("rentora");
 export const equipmentsCollection = db.collection("equipments");
 export const rentalsCollection = db.collection("rentals");
+// Owned by Better Auth (singular "user"). Read it for role checks and update
+// only the `role` field — never touch sessions, accounts or hashes from here.
+export const usersCollection = db.collection("user");
 
 
 
