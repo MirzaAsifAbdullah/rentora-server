@@ -4,11 +4,7 @@ export const CLIENT_URL = (
   process.env.CLIENT_URL || "http://localhost:3000"
 ).replace(/\/+$/, "");
 
-// ---------------------------------------------------------------------------
-// Startup configuration checks
-// ---------------------------------------------------------------------------
-// A wrong key here is the most common reason a checkout or webhook silently
-// fails, so fail fast with a clear message instead of a Stripe stack trace.
+// Startup configuration checks — a wrong key makes checkout or the webhook fail silently, so exit early.
 if (!process.env.STRIPE_SECRET_KEY) {
   console.error(
     "[startup] STRIPE_SECRET_KEY is missing. Add the secret key from https://dashboard.stripe.com/test/apikeys to rentora-server/.env"

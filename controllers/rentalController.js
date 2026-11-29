@@ -77,9 +77,7 @@ export async function createCheckoutSession(req, res) {
       });
     }
 
-    // Availability is calculated for the requested dates only. A customer is
-    // never blocked because they rented this equipment before; only other
-    // paid rentals that overlap these dates reduce the free quantity.
+    // Availability only counts rentals overlapping the requested dates, so the same customer can rent again.
     const availability = await getAvailability({
       equipment,
       startDate,
@@ -101,8 +99,7 @@ export async function createCheckoutSession(req, res) {
     // Calculate rental days from the validated UTC dates.
     const days = Math.round((end.getTime() - start.getTime()) / 86400000);
 
-    // Calculate the total price using the price stored in MongoDB. The
-    // browser's price is only a preview and is never trusted here.
+    // Total comes from the price stored in MongoDB; the browser's price is only a preview.
     const rentalUnits = getRentalUnits(equipment.rentalType, days);
     const totalPrice = Number(
       (Number(equipment.price) * rentalUnits * rentalQuantity).toFixed(2)
@@ -173,9 +170,7 @@ export async function createCheckoutSession(req, res) {
   }
 }
 
-// VERIFY A CHECKOUT SESSION (used by the /rental/success page)
-// The success page must not assume a payment worked just because Stripe
-// redirected the browser. This asks Stripe for the real payment status.
+// VERIFY A CHECKOUT SESSION — asks Stripe for the real payment status instead of trusting the redirect.
 export async function verifyCheckoutSession(req, res) {
   try {
     const { sessionId } = req.params;
@@ -189,10 +184,7 @@ export async function verifyCheckoutSession(req, res) {
       stripeSessionId: session.id,
     });
 
-    // Safety net: Stripe says this session is paid, but no rental row exists.
-    // That means the webhook was missed (CLI not running, server restarting, a
-    // failed delivery...). Save it here so a confirmed payment is never lost.
-    // If the webhook arrives later it will simply find the row and ignore it.
+    // Safety net: save the rental here when the webhook was missed so a confirmed payment is never lost.
     if (!rental && session.payment_status === "paid") {
       console.log(
         `[checkout-session] Session ${session.id} is paid but has no rental row. Saving it from the verification request.`

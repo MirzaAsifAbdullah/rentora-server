@@ -4,12 +4,7 @@ import {
   handlePaidCheckout,
 } from "../services/rentalService.js";
 
-// ---------------------------------------------------------------------------
-// STRIPE WEBHOOK
-// ---------------------------------------------------------------------------
-// Mounted with express.raw() BEFORE express.json(). Stripe signs the exact raw
-// bytes of the request body, and express.json() would replace the Buffer with a
-// parsed object, making every signature check fail.
+// STRIPE WEBHOOK — mounted with express.raw() before express.json(), because Stripe signs the raw bytes.
 export async function stripeWebhook(req, res) {
   const signature = req.headers["stripe-signature"];
 

@@ -16,11 +16,7 @@ function getJwks() {
   return jwks;
 }
 
-/**
- * Verifies the Bearer token sent by the client (Better Auth JWT) against the
- * JWKS endpoint exposed by the Next.js app, then attaches the payload to
- * `req.user`.
- */
+/* Verifies the Bearer token against the JWKS endpoint of the Next.js app and attaches the payload to req.user. */
 export async function verifyToken(req, res, next) {
   const authHeader = req.headers.authorization;
 

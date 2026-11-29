@@ -2,12 +2,7 @@ import { rentalsCollection } from "../config/db.js";
 import { RESERVING_RENTAL_STATUSES } from "../utils/constants.js";
 import { parseObjectId } from "../utils/helpers.js";
 
-/**
- * Units already reserved by paid rentals that overlap the requested dates.
- * Dates are stored as "YYYY-MM-DD" strings, so $lt/$gt compare them correctly.
- * This is the only place that decides availability — it never looks at the
- * customer, so the same customer can rent the same equipment again.
- */
+/* Units reserved by paid rentals overlapping the requested dates; the only place availability is decided. */
 export async function getReservedQuantity({
   equipmentId,
   startDate,
@@ -16,8 +11,7 @@ export async function getReservedQuantity({
 }) {
   const objectId = parseObjectId(equipmentId);
   const match = {
-    // New rentals store the id as a string; the ObjectId variant keeps older
-    // or manually inserted documents visible too.
+    // New rentals store the id as a string; the ObjectId variant keeps older documents visible too.
     equipmentId: { $in: objectId ? [equipmentId, objectId] : [equipmentId] },
     paymentStatus: "paid",
     rentalStatus: { $in: RESERVING_RENTAL_STATUSES },

@@ -50,8 +50,7 @@ export async function saveRentalFromPaidSession(
     return;
   }
 
-  // Never decrement equipment.availableQuantity here. That field is the
-  // owner's total stock; availability is derived from the rentals below.
+  // Never decrement availableQuantity here; that is total stock, availability is derived from the rentals below.
   const equipment = await equipmentsCollection.findOne({ _id: objectId });
 
   if (!equipment) {
@@ -132,8 +131,7 @@ export async function saveRentalFromPaidSession(
       );
     }
   } catch (error) {
-    // The unique index turns a simultaneous retry into a duplicate-key error.
-    // That means the other delivery already saved the rental, so it is safe.
+    // The unique index turns a simultaneous retry into a duplicate-key error, so the rental is already saved.
     if (error?.code === 11000) {
       console.log(
         `[rental-save] Rental for session ${session.id} was inserted by a concurrent retry. Duplicate ignored.`

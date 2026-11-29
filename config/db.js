@@ -1,8 +1,6 @@
 import { MongoClient } from "mongodb";
 
-// ---------------------------------------------------------------------------
-// MongoDB connection
-// ---------------------------------------------------------------------------
+// MongoDB connection.
 if (!process.env.MONGODB_URI) {
   console.error(
     "[startup] MONGODB_URI is missing. Add the same connection string the Next.js app uses."
@@ -16,15 +14,12 @@ await client.connect();
 export const db = client.db("rentora");
 export const equipmentsCollection = db.collection("equipments");
 export const rentalsCollection = db.collection("rentals");
-// Owned by Better Auth (singular "user"). Read it for role checks and update
-// only the `role` field — never touch sessions, accounts or hashes from here.
+// Owned by Better Auth (singular "user"); only ever touch the role field from here.
 export const usersCollection = db.collection("user");
 
 
 
-// Creating the indexes on boot also creates the `rentals` collection, so it
-// is visible in MongoDB Compass before the first payment. The unique index is
-// what makes webhook retries safe: two deliveries can never create two rows.
+// Indexes are built on boot; the unique index is what makes webhook retries safe.
 try {
   await rentalsCollection.createIndex(
     { stripeSessionId: 1 },

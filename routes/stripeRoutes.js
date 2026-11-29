@@ -1,9 +1,7 @@
 import express, { Router } from "express";
 import { stripeWebhook } from "../controllers/stripeController.js";
 
-// IMPORTANT: this router is mounted BEFORE express.json() in index.js.
-// Stripe signs the exact raw bytes of the request body, so the route must
-// receive the raw Buffer with express.raw() instead of a parsed object.
+// Mounted before express.json() in index.js, so this route needs express.raw() to verify Stripe's signature.
 const webhookRouter = Router();
 
 // STRIPE WEBHOOK

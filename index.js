@@ -17,12 +17,7 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 
-// ---------------------------------------------------------------------------
-// STRIPE WEBHOOK
-// ---------------------------------------------------------------------------
-// IMPORTANT: this route MUST be registered before express.json(). Stripe signs
-// the exact raw bytes of the request body, and express.json() would replace
-// the Buffer with a parsed object, making every signature check fail.
+// STRIPE WEBHOOK — this route must stay above express.json() or every signature check fails.
 app.use(webhookRouter);
 
 // The JSON parser must stay AFTER the webhook route above.

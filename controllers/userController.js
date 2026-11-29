@@ -1,13 +1,11 @@
 import { usersCollection } from "../config/db.js";
 import { parseObjectId } from "../utils/helpers.js";
+import { isRequesterAdmin } from "../utils/adminGuard.js";
 
 // Roles an account may have. Only these exact values are ever written.
 const ALLOWED_ROLES = ["customer", "owner", "admin"];
 
-/**
- * The `user` collection belongs to Better Auth, so only these safe fields are
- * ever sent to the client (never sessions, accounts or hashes).
- */
+/* Only these safe fields are ever sent to the client; sessions and hashes never leave the database. */
 function toPublicUser(user) {
   return {
     _id: String(user._id),
@@ -17,26 +15,6 @@ function toPublicUser(user) {
     image: user.image ?? "",
     createdAt: user.createdAt ?? null,
   };
-}
-
-/**
- * TEMPORARY admin check until the `verifyToken` + `verifyAdmin` middleware is
- * mounted: the caller passes its own email (taken from the Better Auth session
- * by the Next.js server action, never typed in the browser) and we re-check
- * in MongoDB that this account really is an admin. The role is never read
- * from the request body.
- */
-async function isRequesterAdmin(adminEmail) {
-  if (typeof adminEmail !== "string" || adminEmail.trim() === "") {
-    return false;
-  }
-
-  const admin = await usersCollection.findOne({
-    email: adminEmail.trim(),
-    role: "admin",
-  });
-
-  return Boolean(admin);
 }
 
 // GET /all-users?adminEmail=... — full user list for the admin dashboard
@@ -91,8 +69,7 @@ export async function changeUserRole(req, res) {
       return res.status(404).send({ message: "User not found" });
     }
 
-    // Nobody may change their own role — a slip could demote the last admin
-    // out of the dashboard with nobody left to promote them back.
+    // Nobody may change their own role; a slip could demote the last admin out of the dashboard.
     if (user.email === requesterEmail) {
       return res
         .status(400)
