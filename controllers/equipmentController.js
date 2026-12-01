@@ -62,7 +62,6 @@ function collectEquipmentUpdates(body) {
   return { update };
 }
 
-// GET all equipment or equipment by owner email
 export async function getAllEquipments(req, res) {
   try {
     // The owner dashboard sends `ownerEmail`; older callers used `email`.
@@ -71,7 +70,6 @@ export async function getAllEquipments(req, res) {
     let query = {};
 
     if (email) {
-      // Get equipment of a specific owner
       query.ownerEmail = email;
     } else {
       // Get all approved equipment for public marketplace
@@ -88,7 +86,6 @@ export async function getAllEquipments(req, res) {
   }
 }
 
-// GET SINGLE EQUIPMENT
 export async function getEquipmentById(req, res) {
   try {
     const { id } = req.params;
@@ -114,7 +111,6 @@ export async function getEquipmentById(req, res) {
   }
 }
 
-// GET AVAILABILITY FOR A DATE RANGE — /all-equipments/ID/availability?startDate=2026-12-01&endDate=2026-12-05
 export async function getEquipmentAvailability(req, res) {
   try {
     const { id } = req.params;
@@ -159,7 +155,6 @@ export async function getEquipmentAvailability(req, res) {
   }
 }
 
-// ADD NEW EQUIPMENT
 export async function addEquipment(req, res) {
   try {
     const {
@@ -230,7 +225,6 @@ export async function addEquipment(req, res) {
   }
 }
 
-// UPDATE EQUIPMENT
 export async function updateEquipment(req, res) {
   try {
     const { id } = req.params;
@@ -244,7 +238,6 @@ export async function updateEquipment(req, res) {
       return res.status(400).send({ message: "Owner email is required" });
     }
 
-    // Only these fields can be updated
     const { update, error } = collectEquipmentUpdates(req.body);
 
     if (error) {
@@ -272,7 +265,6 @@ export async function updateEquipment(req, res) {
   }
 }
 
-// DELETE EQUIPMENT
 export async function deleteEquipment(req, res) {
   try {
     const { id } = req.params;
@@ -303,9 +295,6 @@ export async function deleteEquipment(req, res) {
   }
 }
 
-// ADMIN ENDPOINTS — review the whole marketplace
-
-// GET /admin-equipments?adminEmail=... — every listing, whatever its status
 export async function getAllEquipmentsForAdmin(req, res) {
   try {
     if (!(await isRequesterAdmin(req.query.adminEmail))) {
@@ -366,7 +355,6 @@ export async function changeEquipmentStatus(req, res) {
   }
 }
 
-// PATCH /admin-equipments/:id — admin edit of listing details, same whitelist as the owner PATCH.
 export async function updateEquipmentAsAdmin(req, res) {
   try {
     if (!(await isRequesterAdmin(req.body.adminEmail))) {
@@ -404,7 +392,6 @@ export async function updateEquipmentAsAdmin(req, res) {
   }
 }
 
-// DELETE /admin-equipments/:id?adminEmail=...
 export async function deleteEquipmentAsAdmin(req, res) {
   try {
     if (!(await isRequesterAdmin(req.query.adminEmail))) {

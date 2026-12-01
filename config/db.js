@@ -1,6 +1,5 @@
 import { MongoClient } from "mongodb";
 
-// MongoDB connection.
 if (!process.env.MONGODB_URI) {
   console.error(
     "[startup] MONGODB_URI is missing. Add the same connection string the Next.js app uses."

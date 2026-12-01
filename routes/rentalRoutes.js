@@ -3,13 +3,18 @@ import {
   createCheckoutSession,
   verifyCheckoutSession,
 } from "../controllers/rentalController.js";
+import {
+  changeRentalStatus,
+  getAllRentalsForAdmin,
+} from "../controllers/adminRentalController.js";
 
 const router = Router();
 
-// CREATE STRIPE CHECKOUT SESSION
 router.post("/create-checkout-session", createCheckoutSession);
 
-// VERIFY A CHECKOUT SESSION (used by the /rental/success page)
 router.get("/checkout-session/:sessionId", verifyCheckoutSession);
+
+router.get("/admin-rentals", getAllRentalsForAdmin);
+router.patch("/admin-rentals/:id/status", changeRentalStatus);
 
 export default router;

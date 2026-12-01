@@ -17,7 +17,6 @@ function toPublicUser(user) {
   };
 }
 
-// GET /all-users?adminEmail=... — full user list for the admin dashboard
 export async function getAllUsers(req, res) {
   try {
     if (!(await isRequesterAdmin(req.query.adminEmail))) {
@@ -38,7 +37,6 @@ export async function getAllUsers(req, res) {
   }
 }
 
-// PATCH /all-users/:id/role   body: { role, adminEmail }
 export async function changeUserRole(req, res) {
   try {
     const { role, adminEmail } = req.body;

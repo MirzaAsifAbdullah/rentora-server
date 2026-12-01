@@ -9,8 +9,10 @@ import "./config/db.js";
 import webhookRouter from "./routes/stripeRoutes.js";
 import rentalRoutes from "./routes/rentalRoutes.js";
 import equipmentRoutes from "./routes/equipmentRoutes.js";
+import searchRoutes from "./routes/searchRoutes.js";
 import imageRoutes from "./routes/imageRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import adminStatsRoutes from "./routes/adminStatsRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -23,13 +25,13 @@ app.use(webhookRouter);
 // The JSON parser must stay AFTER the webhook route above.
 app.use(express.json({ limit: "10mb" }));
 
-// All other routes
 app.use(rentalRoutes);
 app.use(equipmentRoutes);
+app.use(searchRoutes);
 app.use(imageRoutes);
 app.use(userRoutes);
+app.use(adminStatsRoutes);
 
-// DEFAULT ROUTE
 app.get("/", (req, res) => {
   res.send("Rentora server is running!");
 });

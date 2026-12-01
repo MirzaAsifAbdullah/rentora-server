@@ -145,7 +145,6 @@ export async function saveRentalFromPaidSession(
   return rental;
 }
 
-/** Webhook entry point: the event carries the Checkout Session object. */
 export async function handlePaidCheckout(event) {
   return saveRentalFromPaidSession(
     event.data.object,

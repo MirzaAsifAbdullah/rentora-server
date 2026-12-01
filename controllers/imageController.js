@@ -1,4 +1,3 @@
-// UPLOAD EQUIPMENT IMAGE TO IMGBB
 export async function uploadImage(req, res) {
   try {
     const { image } = req.body;

@@ -9,7 +9,6 @@ import {
   parseObjectId,
 } from "../utils/helpers.js";
 
-// CREATE STRIPE CHECKOUT SESSION
 export async function createCheckoutSession(req, res) {
   try {
     const {
@@ -22,7 +21,6 @@ export async function createCheckoutSession(req, res) {
       instructions,
     } = req.body;
 
-    // Validate input
     if (
       !equipmentId ||
       !startDate ||
@@ -62,7 +60,6 @@ export async function createCheckoutSession(req, res) {
       });
     }
 
-    // Get equipment from MongoDB
     const equipment = await equipmentsCollection.findOne({ _id: objectId });
 
     if (!equipment) {
@@ -96,7 +93,6 @@ export async function createCheckoutSession(req, res) {
       });
     }
 
-    // Calculate rental days from the validated UTC dates.
     const days = Math.round((end.getTime() - start.getTime()) / 86400000);
 
     // Total comes from the price stored in MongoDB; the browser's price is only a preview.
@@ -113,7 +109,6 @@ export async function createCheckoutSession(req, res) {
 
     const amountInCents = Math.round(totalPrice * 100);
 
-    // Create Stripe Checkout Session
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
 

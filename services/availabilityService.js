@@ -38,7 +38,6 @@ export async function getReservedQuantity({
   return result?.reserved ?? 0;
 }
 
-/** Total stock minus the units reserved by overlapping paid rentals. */
 export async function getAvailability({
   equipment,
   startDate,
