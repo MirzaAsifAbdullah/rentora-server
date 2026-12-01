@@ -13,6 +13,7 @@ import searchRoutes from "./routes/searchRoutes.js";
 import imageRoutes from "./routes/imageRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import adminStatsRoutes from "./routes/adminStatsRoutes.js";
+import ownerStatsRoutes from "./routes/ownerStatsRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -31,6 +32,7 @@ app.use(searchRoutes);
 app.use(imageRoutes);
 app.use(userRoutes);
 app.use(adminStatsRoutes);
+app.use(ownerStatsRoutes);
 
 app.get("/", (req, res) => {
   res.send("Rentora server is running!");
