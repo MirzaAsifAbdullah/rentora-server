@@ -8,6 +8,7 @@ import {
   getAllEquipmentsForAdmin,
   getEquipmentAvailability,
   getEquipmentById,
+  getOwnerEquipments,
   updateEquipment,
   updateEquipmentAsAdmin,
 } from "../controllers/equipmentController.js";
@@ -15,6 +16,8 @@ import {
 const router = Router();
 
 router.get("/all-equipments", getAllEquipments);
+
+router.get("/owner-equipments", getOwnerEquipments);
 
 router.get("/all-equipments/:id", getEquipmentById);
 

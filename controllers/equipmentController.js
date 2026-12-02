@@ -86,6 +86,25 @@ export async function getAllEquipments(req, res) {
   }
 }
 
+export async function getOwnerEquipments(req, res) {
+  try {
+    const ownerEmail = String(req.query.ownerEmail || "").trim();
+
+    if (!ownerEmail) {
+      return res.status(400).send({ message: "Owner email is required" });
+    }
+
+    const equipments = await equipmentsCollection
+      .find({ ownerEmail })
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    res.send(equipments);
+  } catch (error) {
+    res.status(500).send({ message: "Failed to get owner equipment" });
+  }
+}
+
 export async function getEquipmentById(req, res) {
   try {
     const { id } = req.params;

@@ -7,12 +7,16 @@ import {
   changeRentalStatus,
   getAllRentalsForAdmin,
 } from "../controllers/adminRentalController.js";
+import { getOwnerRentals, changeOwnerRentalStatus } from "../controllers/ownerRentalController.js";
 
 const router = Router();
 
 router.post("/create-checkout-session", createCheckoutSession);
 
 router.get("/checkout-session/:sessionId", verifyCheckoutSession);
+
+router.get("/owner-rentals", getOwnerRentals);
+router.patch("/owner-rentals/:id/status", changeOwnerRentalStatus);
 
 router.get("/admin-rentals", getAllRentalsForAdmin);
 router.patch("/admin-rentals/:id/status", changeRentalStatus);
