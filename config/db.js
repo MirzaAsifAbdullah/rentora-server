@@ -13,6 +13,7 @@ await client.connect();
 export const db = client.db("rentora");
 export const equipmentsCollection = db.collection("equipments");
 export const rentalsCollection = db.collection("rentals");
+export const wishlistCollection = db.collection("wishlist");
 // Owned by Better Auth (singular "user"); only ever touch the role field from here.
 export const usersCollection = db.collection("user");
 
@@ -37,4 +38,15 @@ try {
   console.log("[startup] Rentals indexes ready");
 } catch (error) {
   console.error("[startup] Could not create rentals indexes:", error.message);
+}
+
+// One wishlist row per user and equipment.
+try {
+  await wishlistCollection.createIndex(
+    { userEmail: 1, equipmentId: 1 },
+    { unique: true, name: "unique_user_equipment" }
+  );
+  console.log("[startup] Wishlist indexes ready");
+} catch (error) {
+  console.error("[startup] Could not create wishlist indexes:", error.message);
 }

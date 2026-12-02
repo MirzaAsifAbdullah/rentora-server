@@ -12,6 +12,7 @@ function toOwnerRental(rental) {
     equipmentName: rental.equipmentName || "",
     customerName: rental.customerName || "",
     customerEmail: rental.customerEmail || "",
+    phone: rental.phone || "",
     address: rental.address || "",
     instructions: rental.instructions || "",
     startDate: rental.startDate ?? "",
