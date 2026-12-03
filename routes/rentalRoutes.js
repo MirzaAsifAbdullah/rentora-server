@@ -8,12 +8,15 @@ import {
   getAllRentalsForAdmin,
 } from "../controllers/adminRentalController.js";
 import { getOwnerRentals, changeOwnerRentalStatus } from "../controllers/ownerRentalController.js";
+import { getCustomerRentals } from "../controllers/customerRentalController.js";
 
 const router = Router();
 
 router.post("/create-checkout-session", createCheckoutSession);
 
 router.get("/checkout-session/:sessionId", verifyCheckoutSession);
+
+router.get("/customer-rentals", getCustomerRentals);
 
 router.get("/owner-rentals", getOwnerRentals);
 router.patch("/owner-rentals/:id/status", changeOwnerRentalStatus);
