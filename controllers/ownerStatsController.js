@@ -1,30 +1,13 @@
-import {
-  equipmentsCollection,
-  rentalsCollection,
-  usersCollection,
-} from "../config/db.js";
+import { equipmentsCollection, rentalsCollection } from "../config/db.js";
 
 export async function getOwnerStats(req, res) {
   try {
-    const ownerEmail = String(req.query.ownerEmail || "").trim();
+    const ownerEmail = String(req.user?.email || "").trim().toLowerCase();
 
     if (!ownerEmail) {
-      return res.status(400).send({ message: "ownerEmail is required." });
+      return res.status(401).send({ message: "Unauthorized!" });
     }
 
-    // TEMPORARY guard until verifyToken/verifyOwner are mounted: re-check the role in MongoDB so only owner accounts can read earnings.
-    const requester = await usersCollection.findOne({
-      email: ownerEmail,
-      role: "owner",
-    });
-
-    if (!requester) {
-      return res
-        .status(403)
-        .send({ message: "Only owner accounts can view earnings stats." });
-    }
-
-    // Money from paid bookings only — the Stripe webhook is the source of truth for "paid".
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
 
@@ -38,11 +21,7 @@ export async function getOwnerStats(req, res) {
             allTimeCount: { $sum: 1 },
             todayAmount: {
               $sum: {
-                $cond: [
-                  { $gte: ["$createdAt", startOfToday] },
-                  "$totalPrice",
-                  0,
-                ],
+                $cond: [{ $gte: ["$createdAt", startOfToday] }, "$totalPrice", 0],
               },
             },
             todayCount: {
@@ -62,7 +41,6 @@ export async function getOwnerStats(req, res) {
       todayCount: 0,
     };
 
-    // Live = approved listings, pending = waiting for admin review; both are shown in one card.
     const postRows = await equipmentsCollection
       .aggregate([
         { $match: { ownerEmail, status: { $in: ["approved", "pending"] } } },
@@ -74,11 +52,8 @@ export async function getOwnerStats(req, res) {
     let pendingCount = 0;
 
     for (const row of postRows) {
-      if (row._id === "approved") {
-        liveCount = row.count;
-      } else if (row._id === "pending") {
-        pendingCount = row.count;
-      }
+      if (row._id === "approved") liveCount = row.count;
+      else if (row._id === "pending") pendingCount = row.count;
     }
 
     res.send({

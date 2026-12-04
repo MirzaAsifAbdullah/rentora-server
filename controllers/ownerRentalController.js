@@ -1,8 +1,6 @@
 import { rentalsCollection } from "../config/db.js";
 import { parseObjectId } from "../utils/helpers.js";
-import { isRequesterOwner } from "../utils/ownerGuard.js";
 
-// An owner may only confirm, complete or cancel a booking; payment status is webhook-only.
 const OWNER_RENTAL_STATUSES = ["confirmed", "completed", "cancelled"];
 
 function toOwnerRental(rental) {
@@ -29,10 +27,10 @@ function toOwnerRental(rental) {
 
 export async function getOwnerRentals(req, res) {
   try {
-    const ownerEmail = String(req.query.ownerEmail || "").trim();
+    const ownerEmail = String(req.user?.email || "").trim().toLowerCase();
 
     if (!ownerEmail) {
-      return res.status(400).send({ message: "Owner email is required" });
+      return res.status(401).send({ message: "Unauthorized!" });
     }
 
     const rentals = await rentalsCollection
@@ -48,12 +46,11 @@ export async function getOwnerRentals(req, res) {
 
 export async function changeOwnerRentalStatus(req, res) {
   try {
-    const { rentalStatus, ownerEmail } = req.body;
+    const ownerEmail = String(req.user?.email || "").trim().toLowerCase();
+    const { rentalStatus } = req.body;
 
-    if (!(await isRequesterOwner(ownerEmail))) {
-      return res
-        .status(403)
-        .send({ message: "Only owner accounts can change rental status." });
+    if (!ownerEmail) {
+      return res.status(401).send({ message: "Unauthorized!" });
     }
 
     if (!OWNER_RENTAL_STATUSES.includes(rentalStatus)) {

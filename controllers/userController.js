@@ -1,11 +1,8 @@
 import { usersCollection } from "../config/db.js";
 import { parseObjectId } from "../utils/helpers.js";
-import { isRequesterAdmin } from "../utils/adminGuard.js";
 
-// Roles an account may have. Only these exact values are ever written.
 const ALLOWED_ROLES = ["customer", "owner", "admin"];
 
-/* Only these safe fields are ever sent to the client; sessions and hashes never leave the database. */
 function toPublicUser(user) {
   return {
     _id: String(user._id),
@@ -19,13 +16,6 @@ function toPublicUser(user) {
 
 export async function getAllUsers(req, res) {
   try {
-    if (!(await isRequesterAdmin(req.query.adminEmail))) {
-      return res
-        .status(403)
-        .send({ message: "Only admin accounts can view all users." });
-    }
-
-    // No pagination on purpose: the admin screen shows everybody at once.
     const users = await usersCollection
       .find({})
       .sort({ createdAt: -1 })
@@ -39,15 +29,8 @@ export async function getAllUsers(req, res) {
 
 export async function changeUserRole(req, res) {
   try {
-    const { role, adminEmail } = req.body;
-    const requesterEmail =
-      typeof adminEmail === "string" ? adminEmail.trim() : "";
-
-    if (!(await isRequesterAdmin(requesterEmail))) {
-      return res
-        .status(403)
-        .send({ message: "Only admin accounts can change roles." });
-    }
+    const role = req.body.role;
+    const requesterEmail = String(req.user?.email || "").trim().toLowerCase();
 
     if (!ALLOWED_ROLES.includes(role)) {
       return res
@@ -67,8 +50,7 @@ export async function changeUserRole(req, res) {
       return res.status(404).send({ message: "User not found" });
     }
 
-    // Nobody may change their own role; a slip could demote the last admin out of the dashboard.
-    if (user.email === requesterEmail) {
+    if (String(user.email || "").toLowerCase() === requesterEmail) {
       return res
         .status(400)
         .send({ message: "You cannot change your own role." });

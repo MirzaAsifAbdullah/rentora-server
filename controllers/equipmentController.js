@@ -2,7 +2,7 @@ import { ObjectId } from "mongodb";
 import { equipmentsCollection } from "../config/db.js";
 import { getAvailability } from "../services/availabilityService.js";
 import { parseDateOnly, parseObjectId } from "../utils/helpers.js";
-import { isRequesterAdmin } from "../utils/adminGuard.js";
+
 
 // Statuses an admin may assign; owners can never set any of them.
 const ALLOWED_STATUSES = ["pending", "approved", "rejected"];
@@ -88,10 +88,10 @@ export async function getAllEquipments(req, res) {
 
 export async function getOwnerEquipments(req, res) {
   try {
-    const ownerEmail = String(req.query.ownerEmail || "").trim();
+    const ownerEmail = String(req.user?.email || "").trim().toLowerCase();
 
     if (!ownerEmail) {
-      return res.status(400).send({ message: "Owner email is required" });
+      return res.status(401).send({ message: "Unauthorized!" });
     }
 
     const equipments = await equipmentsCollection
@@ -176,6 +176,11 @@ export async function getEquipmentAvailability(req, res) {
 
 export async function addEquipment(req, res) {
   try {
+    const ownerEmail = String(req.user?.email || "").trim().toLowerCase();
+    if (!ownerEmail) {
+      return res.status(401).send({ message: "Unauthorized!" });
+    }
+
     const {
       name,
       description,
@@ -189,7 +194,6 @@ export async function addEquipment(req, res) {
       model,
       image,
       terms,
-      ownerEmail,
       ownerName,
     } = req.body;
 
@@ -205,8 +209,7 @@ export async function addEquipment(req, res) {
       !brand ||
       !model ||
       !image ||
-      !terms ||
-      !ownerEmail
+      !terms
     ) {
       return res.status(400).send({
         message: "Please provide all required fields",
@@ -227,7 +230,7 @@ export async function addEquipment(req, res) {
       image,
       terms,
       ownerEmail,
-      ownerName: ownerName || "",
+      ownerName: ownerName || req.user?.name || "",
       status: "pending",
       isAvailable: true,
       createdAt: new Date(),
@@ -247,14 +250,14 @@ export async function addEquipment(req, res) {
 export async function updateEquipment(req, res) {
   try {
     const { id } = req.params;
-    const { ownerEmail } = req.body;
+    const ownerEmail = String(req.user?.email || "").trim().toLowerCase();
 
     if (!ObjectId.isValid(id)) {
       return res.status(400).send({ message: "Invalid equipment ID" });
     }
 
     if (!ownerEmail) {
-      return res.status(400).send({ message: "Owner email is required" });
+      return res.status(401).send({ message: "Unauthorized!" });
     }
 
     const { update, error } = collectEquipmentUpdates(req.body);
@@ -287,14 +290,14 @@ export async function updateEquipment(req, res) {
 export async function deleteEquipment(req, res) {
   try {
     const { id } = req.params;
-    const ownerEmail = req.query.ownerEmail || req.body?.ownerEmail;
+    const ownerEmail = String(req.user?.email || "").trim().toLowerCase();
 
     if (!ObjectId.isValid(id)) {
       return res.status(400).send({ message: "Invalid equipment ID" });
     }
 
     if (!ownerEmail) {
-      return res.status(400).send({ message: "Owner email is required" });
+      return res.status(401).send({ message: "Unauthorized!" });
     }
 
     const result = await equipmentsCollection.deleteOne({
@@ -316,13 +319,6 @@ export async function deleteEquipment(req, res) {
 
 export async function getAllEquipmentsForAdmin(req, res) {
   try {
-    if (!(await isRequesterAdmin(req.query.adminEmail))) {
-      return res
-        .status(403)
-        .send({ message: "Only admin accounts can view all equipment." });
-    }
-
-    // Newest first, no pagination: the admin table shows the whole catalogue.
     const equipments = await equipmentsCollection
       .find({})
       .sort({ createdAt: -1 })
@@ -337,13 +333,7 @@ export async function getAllEquipmentsForAdmin(req, res) {
 // PATCH /admin-equipments/:id/status — body { status, adminEmail }; the only path that changes status.
 export async function changeEquipmentStatus(req, res) {
   try {
-    const { status, adminEmail } = req.body;
-
-    if (!(await isRequesterAdmin(adminEmail))) {
-      return res
-        .status(403)
-        .send({ message: "Only admin accounts can change equipment status." });
-    }
+    const { status } = req.body;
 
     if (!ALLOWED_STATUSES.includes(status)) {
       return res.status(400).send({
@@ -376,12 +366,6 @@ export async function changeEquipmentStatus(req, res) {
 
 export async function updateEquipmentAsAdmin(req, res) {
   try {
-    if (!(await isRequesterAdmin(req.body.adminEmail))) {
-      return res
-        .status(403)
-        .send({ message: "Only admin accounts can update equipment." });
-    }
-
     if (!ObjectId.isValid(req.params.id)) {
       return res.status(400).send({ message: "Invalid equipment ID" });
     }
@@ -413,12 +397,6 @@ export async function updateEquipmentAsAdmin(req, res) {
 
 export async function deleteEquipmentAsAdmin(req, res) {
   try {
-    if (!(await isRequesterAdmin(req.query.adminEmail))) {
-      return res
-        .status(403)
-        .send({ message: "Only admin accounts can delete equipment." });
-    }
-
     if (!ObjectId.isValid(req.params.id)) {
       return res.status(400).send({ message: "Invalid equipment ID" });
     }

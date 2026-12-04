@@ -1,6 +1,5 @@
 import { equipmentsCollection, wishlistCollection } from "../config/db.js";
 import { normalizeEquipment, parseObjectId } from "../utils/helpers.js";
-import { isRequesterUser } from "../utils/userGuard.js";
 
 function toWishlistItem(entry, equipment) {
   return {
@@ -13,17 +12,15 @@ function toWishlistItem(entry, equipment) {
 
 export async function addToWishlist(req, res) {
   try {
-    const userEmail = String(req.body?.userEmail || "").trim();
+    const userEmail = String(req.user?.email || "").trim().toLowerCase();
     const equipmentId = String(req.body?.equipmentId || "").trim();
 
-    if (!userEmail || !equipmentId) {
-      return res
-        .status(400)
-        .send({ message: "userEmail and equipmentId are required." });
+    if (!userEmail) {
+      return res.status(401).send({ message: "Unauthorized!" });
     }
 
-    if (!(await isRequesterUser(userEmail))) {
-      return res.status(403).send({ message: "Please sign in to use the wishlist." });
+    if (!equipmentId) {
+      return res.status(400).send({ message: "equipmentId is required." });
     }
 
     const objectId = parseObjectId(equipmentId);
@@ -55,7 +52,6 @@ export async function addToWishlist(req, res) {
       createdAt: entry.createdAt,
     });
   } catch (error) {
-    // The unique index also blocks duplicates when two requests race.
     if (error?.code === 11000) {
       return res
         .status(409)
@@ -68,14 +64,15 @@ export async function addToWishlist(req, res) {
 
 export async function getWishlist(req, res) {
   try {
-    const userEmail = String(req.params.email || "").trim();
+    const userEmail = String(req.user?.email || "").trim().toLowerCase();
+    const paramEmail = String(req.params.email || "").trim().toLowerCase();
 
     if (!userEmail) {
-      return res.status(400).send({ message: "User email is required." });
+      return res.status(401).send({ message: "Unauthorized!" });
     }
 
-    if (!(await isRequesterUser(userEmail))) {
-      return res.status(403).send({ message: "Please sign in to use the wishlist." });
+    if (paramEmail && paramEmail !== userEmail) {
+      return res.status(403).send({ message: "Forbidden." });
     }
 
     const entries = await wishlistCollection
@@ -91,7 +88,6 @@ export async function getWishlist(req, res) {
       .map((entry) => parseObjectId(entry.equipmentId))
       .filter(Boolean);
 
-    // Only approved listings are reachable from the public marketplace.
     const equipments = await equipmentsCollection
       .find({ _id: { $in: equipmentIds }, status: "approved" })
       .toArray();
@@ -116,22 +112,17 @@ export async function getWishlist(req, res) {
 
 export async function removeFromWishlist(req, res) {
   try {
-    const userEmail = String(req.query.userEmail || "").trim();
+    const userEmail = String(req.user?.email || "").trim().toLowerCase();
     const objectId = parseObjectId(req.params.id);
 
     if (!userEmail) {
-      return res.status(400).send({ message: "User email is required." });
+      return res.status(401).send({ message: "Unauthorized!" });
     }
 
     if (!objectId) {
       return res.status(400).send({ message: "Invalid wishlist ID." });
     }
 
-    if (!(await isRequesterUser(userEmail))) {
-      return res.status(403).send({ message: "Please sign in to use the wishlist." });
-    }
-
-    // The email filter stops a user from deleting someone else's wishlist row.
     const result = await wishlistCollection.deleteOne({
       _id: objectId,
       userEmail,
