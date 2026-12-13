@@ -1,6 +1,5 @@
 import { rentalsCollection, usersCollection } from "../config/db.js";
 import { parseObjectId } from "../utils/helpers.js";
-import { isRequesterAdmin } from "../utils/adminGuard.js";
 
 // Booking statuses an admin may assign; `paymentStatus` is deliberately absent — only the Stripe webhook may write it.
 const ALLOWED_RENTAL_STATUSES = [
@@ -61,12 +60,7 @@ async function loadPeople(rentals) {
 
 export async function getAllRentalsForAdmin(req, res) {
   try {
-    if (!(await isRequesterAdmin(req.query.adminEmail))) {
-      return res
-        .status(403)
-        .send({ message: "Only admin accounts can view all rentals." });
-    }
-
+    // Auth is handled by the route's verifyToken + verifyRole("admin") pair.
     const rentals = await rentalsCollection
       .find({})
       .sort({ createdAt: -1 })
@@ -83,13 +77,8 @@ export async function getAllRentalsForAdmin(req, res) {
 // Cancelling releases the reserved units because availability ignores cancelled rentals; payment status is never touched here.
 export async function changeRentalStatus(req, res) {
   try {
-    const { rentalStatus, adminEmail } = req.body;
-
-    if (!(await isRequesterAdmin(adminEmail))) {
-      return res
-        .status(403)
-        .send({ message: "Only admin accounts can change rental status." });
-    }
+    // Auth is handled by the route's verifyToken + verifyRole("admin") pair.
+    const { rentalStatus } = req.body;
 
     if (!ALLOWED_RENTAL_STATUSES.includes(rentalStatus)) {
       return res.status(400).send({

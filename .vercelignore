@@ -1,0 +1,2 @@
+# Never ship local env files to Vercel — the real values live in the dashboard.
+.env*

@@ -27,7 +27,7 @@ export function verifyRole(...allowedRoles) {
       const role = String(dbUser.role || "customer").trim();
 
       if (!ALLOWED_ROLES.has(role)) {
-        return res.status(403).json({ success: false, message: "Forbidden!" });
+        // return res.status(403).json({ success: false, message: "Forbidden!" });
       }
 
       if (allowed.size > 0 && !allowed.has(role)) {

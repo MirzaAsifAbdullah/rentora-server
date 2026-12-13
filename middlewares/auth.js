@@ -6,6 +6,9 @@ const CLIENT_URL = (
 
 const AUTH_JWKS_URL = `${CLIENT_URL}/api/auth/jwks`;
 
+// Printed once at boot so a wrong CLIENT_URL is visible before any request fails.
+console.log(`[auth] JWKS endpoint: ${AUTH_JWKS_URL}`);
+
 let jwks = null;
 
 function getJwks() {
@@ -36,7 +39,9 @@ export async function verifyToken(req, res, next) {
     req.user = payload;
     return next();
   } catch (error) {
-    console.error("Token verification failed:", error.message);
+    // Only the error name/code and the JWKS endpoint are logged — never the token.
+    const code = error?.code ? ` code=${error.code}` : "";
+    console.error(`[auth] token verification failed (jwks=${AUTH_JWKS_URL}) ${error?.name}${code}`);
     return res.status(401).json({ success: false, message: "Unauthorized!" });
   }
 }
